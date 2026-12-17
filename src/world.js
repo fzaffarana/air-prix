@@ -1,6 +1,7 @@
 // Circuito y cielo: todo lo que está pegado a la pista. El entorno (árboles, tribunas, ciudad) vive en scenery.js.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BRAND, brandFill, drawLogo } from './brands.js';
 import { canvasTexture, seeded } from './shapes.js';
 import { HALF_WIDTH, KERB } from './track.js';
 
@@ -145,10 +146,14 @@ function grassTexture() {
   }, { repeat: true, anisotropy: 8 });
 }
 
+// Publicidad de las vallas: Space, con logo blanco sobre fondo oscuro y negro sobre claro, y Rocket Lab.
 const ADS = [
-  ['AIR PRIX', PALETTE.ink, PALETTE.yellow], ['MEDIALUNAS', PALETTE.yellow, PALETTE.ink], ['AIR PILOT', '#c8e8eb', '#eb653d'], ['KIOSCO 24', PALETTE.coral, PALETTE.cream],
-  ['MATE AMARGO', '#3f7d4e', PALETTE.cream], ['SIFÓN SODA', PALETTE.cream, '#2f6fe0'], ['ALFAJOR TRIPLE', '#5a3325', '#ffd9a0'], ['AIR GOL', '#1d7a46', '#ffffff'],
-  ['BUENOS AIRES', PALETTE.violet, PALETTE.cream], ['TORTÍCOLIS NO', PALETTE.cream, PALETTE.coral],
+  { fill: BRAND.ink, logo: 'spaceWhite' },
+  { fill: BRAND.paper, logo: 'spaceBlack' },
+  { fill: 'gradient', logo: 'spaceWhite' },
+  { fill: 'holographic', logo: 'spaceBlack' },
+  { fill: BRAND.paper, logo: 'rocketLabBlack' },
+  { fill: BRAND.ink, logo: 'rocketLabWhite' },
 ];
 const CELLS = ADS.length + 3; // dos flechas y gomas
 const ARROW_RIGHT = ADS.length;
@@ -157,14 +162,12 @@ const TYRES = ADS.length + 2;
 
 function wallTexture() {
   return canvasTexture(1024, CELLS * 128, (ctx, w) => {
-    ADS.forEach(([text, background, foreground], i) => {
-      ctx.fillStyle = background;
-      ctx.fillRect(0, i * 128, w, 128);
-      ctx.fillStyle = foreground;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = `800 98px ${FONT}`;
-      ctx.fillText(text, w / 2, i * 128 + 70, w * 0.9);
+    // Cada celda (1024 × 120 px útiles) cubre un panel de 8 × 1,13 m, más alargado: los logos se dibujan
+    // 1,2 veces más anchos para que en la valla conserven su forma. Van un poco arriba del centro
+    // porque el pie del panel queda enterrado.
+    ADS.forEach(({ fill, logo }, i) => {
+      brandFill(ctx, fill, 0, i * 128, w, 128);
+      for (const x of [w * 0.25, w * 0.75]) drawLogo(ctx, logo, x, i * 128 + 60, 74, { stretch: 1.2, font: FONT });
     });
     for (const [cell, direction] of [[ARROW_RIGHT, 1], [ARROW_LEFT, -1]]) {
       ctx.fillStyle = PALETTE.ink;

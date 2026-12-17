@@ -7,6 +7,7 @@ import { createCarModel } from './car-model.js';
 import { createCockpit } from './cockpit.js';
 import { createCircuit, createEnvironment, createGuide, createSky, PALETTE, SUN } from './world.js';
 import { createScenery } from './scenery.js';
+import { createNameTags } from './name-tags.js';
 
 const SHADOW_SIZE = 140;
 const SHADOW_MAP = 2048;
@@ -48,6 +49,8 @@ export function createScene(container, race) {
 
   // Modelos de los rivales: cambian con cada carrera online (cantidad, colores).
   let rivals = [];
+  const tags = createNameTags();
+  scene.add(tags.group);
   const shown = new Map(); // clave de colores → modelo, para reusar entre carreras
   function setRivals(list) {
     for (const model of rivals) model.group.visible = false;
@@ -65,6 +68,7 @@ export function createScene(container, race) {
       model.group.visible = true;
       return model;
     });
+    tags.set(list);
   }
   setRivals(DRIVERS);
   // El auto propio: completo en la pantalla inicial, y desde adentro solo proyecta su sombra.
@@ -173,6 +177,7 @@ export function createScene(container, race) {
     renderer.setRenderTarget(null);
     renderer.shadowMap.needsUpdate = true;
     renderer.render(cockpit.scene, cockpit.camera);
+    renderer.compile(scene, camera); // incluye las etiquetas de nombre, que recién se ven al largar
     renderer.clear();
   }
   warmUp();
@@ -270,6 +275,9 @@ export function createScene(container, race) {
         camera.lookAt(target);
       }
       camera.updateProjectionMatrix();
+      // Los nombres aparecen con la largada: durante el semáforo taparían las luces.
+      const racing = race.phase === 'racing' || race.phase === 'finished' || (race.resumeTo === 'racing' && (race.phase === 'paused' || race.phase === 'resuming'));
+      tags.update(race.rivals, rivals, camera, { width, height }, { show: racing, inside, dt });
 
       renderer.shadowMap.needsUpdate = true;
       if (inside && frames % 2 === 0) {

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Shape, canvasTexture, seeded } from './shapes.js';
 import { FONT, PALETTE } from './world.js';
+import { drawLogo } from './brands.js';
 import { frameAt } from './track.js';
 
 const up = new THREE.Vector3(0, 1, 0);
@@ -138,16 +139,26 @@ function createGantry(track) {
   const frame = shape.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }));
   frame.castShadow = true;
   group.add(frame);
+  const span = half * 2 - 1;
   const banner = canvasTexture(2048, 160, (ctx, w, h) => {
     ctx.fillStyle = PALETTE.ink;
     ctx.fillRect(0, 0, w, h);
+    // Space auspicia el Gran Premio: su logo va en las dos puntas. El cartel es más alargado que el
+    // canvas, así que el logo se dibuja más angosto para que conserve su forma.
+    const stretch = (w / span) / (h / 1.6);
+    const margin = 56;
+    const left = margin * 2 + drawLogo(ctx, 'spaceWhite', margin, h / 2, 92, { stretch, align: 'left', font: FONT });
+    const right = w - margin * 2 - drawLogo(ctx, 'spaceWhite', w - margin, h / 2, 92, { stretch, align: 'right', font: FONT });
+    const title = 'AIR PRIX  ·  GRAN PREMIO DE BUENOS AIRES';
+    ctx.font = `800 112px ${FONT}`;
+    const size = Math.min(112, Math.floor((112 * (right - left)) / ctx.measureText(title).width));
+    ctx.font = `800 ${size}px ${FONT}`;
     ctx.fillStyle = PALETTE.yellow;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `800 112px ${FONT}`;
-    ctx.fillText('AIR PRIX  ·  GRAN PREMIO DE BUENOS AIRES', w / 2, h / 2 + 6, w * 0.94);
+    ctx.fillText(title, (left + right) / 2, h / 2 + size * 0.054, right - left);
   });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(half * 2 - 1, 1.6), new THREE.MeshStandardMaterial({ map: banner, roughness: 0.6 }));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(span, 1.6), new THREE.MeshStandardMaterial({ map: banner, roughness: 0.6 }));
   sign.position.set(0, 7.5, 0.42);
   group.add(sign);
   const lamps = [];

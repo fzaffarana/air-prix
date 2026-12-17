@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const BRIDGE_APP = path.join(root, 'native/build/Air Prix Motion.app');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2',
 };
 
 const openBridge = (endpoint, token) => new Promise((resolve, reject) => {

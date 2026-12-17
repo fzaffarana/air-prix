@@ -7,6 +7,7 @@ import { Race } from './race.js';
 import { createScene } from './scene.js';
 import { createAudio } from './audio.js';
 import { OnlineSession } from './online.js';
+import { loadLogos } from './brands.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -782,9 +783,13 @@ function frame(now) {
 }
 
 async function load() {
-  // Los carteles y la pantalla del volante se dibujan en canvas: necesitan la tipografía ya cargada.
-  const fonts = document.fonts.load("800 98px 'Bricolage Grotesque Variable'", 'AIR PRIX ÓÍ 0123').catch(() => {});
-  await Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, 1500))]);
+  // Los carteles, los nombres sobre los autos y la pantalla del volante se dibujan en canvas:
+  // necesitan las tipografías y los logos ya cargados.
+  const fonts = Promise.all([
+    document.fonts.load("800 98px 'Bricolage Grotesque Variable'", 'AIR PRIX ÓÍ 0123'),
+    document.fonts.load("700 56px 'DM Sans Variable'", 'Vega Ñ 0123'),
+  ]).catch(() => {});
+  await Promise.race([Promise.all([fonts, loadLogos()]), new Promise((resolve) => setTimeout(resolve, 2500))]);
   try { scene = createScene($('view'), race); }
   catch (error) {
     console.error(error);

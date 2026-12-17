@@ -40,7 +40,7 @@ El botón principal siempre es el próximo paso. **Calibrar centro** es opcional
 | C | Centra el volante en el acto, sin frenar |
 | M | Silenciar |
 
-Se larga último contra siete rivales. Las flechas del piso marcan la trazada: verde, a fondo; amarillo, soltar; rojo, frenar. Ir pegado atrás de un rival en la recta da rebufo. El modo **Teclado** dobla con ← → o A D, para jugar sin auriculares.
+Se larga último contra siete rivales; sobre cada auto flota el nombre de su piloto. Las flechas del piso marcan la trazada: verde, a fondo; amarillo, soltar; rojo, frenar. Ir pegado atrás de un rival en la recta da rebufo. El modo **Teclado** dobla con ← → o A D, para jugar sin auriculares.
 
 ### Carrera online
 

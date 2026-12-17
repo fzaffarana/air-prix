@@ -6,3 +6,4 @@ native/build/
 .vercel
 .wrangler/
 .env*.local
+.claude/

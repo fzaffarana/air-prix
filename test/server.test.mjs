@@ -20,7 +20,7 @@ async function boot(t, options = {}) {
   const server = createGameServer({ port: PORT, dist, launchBridge: async (endpoint, token) => { launches.push({ endpoint, token }); }, ...options });
   await new Promise((resolve) => server.listen(PORT, '127.0.0.1', resolve));
   t.after(async () => { server.closeAllConnections(); await new Promise((resolve) => server.close(resolve)); await rm(folder, { recursive: true }); });
-  return { launches, server };
+  return { launches, server, dist };
 }
 
 /** Pedido crudo: fetch no deja falsificar Host ni normalizar rutas a mano. */
@@ -96,6 +96,19 @@ test('rechaza otros sitios, otros hosts y rutas fuera de dist', async (t) => {
   assert.equal(await raw({ path: '/../secreto.txt' }), 404);
   assert.equal(await raw({ path: '/..%2fsecreto.txt' }), 403);
   assert.equal(await raw({ path: '/%' }), 400);
+});
+
+test('sirve los logos de los carteles con su tipo: con nosniff, otro tipo los dejaría sin cargar', async (t) => {
+  const { dist } = await boot(t);
+  await mkdir(path.join(dist, 'assets'));
+  await writeFile(path.join(dist, 'assets/logo.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+  await writeFile(path.join(dist, 'assets/logo.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  for (const [file, type] of [['logo.png', 'image/png'], ['logo.svg', 'image/svg+xml']]) {
+    const response = await fetch(`${base}/assets/${file}`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), type);
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  }
 });
 
 test('si la app del puente no está compilada, explica cómo resolverlo', async (t) => {
