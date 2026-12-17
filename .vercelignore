@@ -1,0 +1,11 @@
+# Vercel compila solo la página (vite build). La app de la Mac, el servidor local,
+# el servidor de salas y las pruebas no hacen falta allá.
+native
+server.mjs
+online
+test
+dist
+*.log
+.env.local
+.env*.local
+.vercel

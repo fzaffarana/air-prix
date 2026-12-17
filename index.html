@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#c9b9ea" />
+  <title>Air Prix · Manejá con la cabeza</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a2148'/%3E%3Cpath d='M6 19a10 10 0 0 1 20-1v3H15l-2 4H8z' fill='%23ffcf24'/%3E%3Cpath d='M15 14h11v4H15z' fill='%232a2148'/%3E%3C/svg%3E" />
+</head>
+<body>
+<main id="app" data-phase="idle">
+  <div id="view" aria-hidden="true"></div>
+  <div class="veil"></div>
+  <div id="impact" aria-hidden="true"></div>
+  <div id="visor" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Air Prix, inicio">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M3 20a13 13 0 0 1 26-1.5V22H15.5L13 27H6.500z"/><path d="M15.500 13H28v5.500H15.500a2.750 2.750 0 0 1 0-5.500z" fill="#ffcf24"/></svg>AIR<span>PRIX</span>
+    </a>
+    <span class="top-caption">GRAN PREMIO DE BUENOS AIRES. CON TU CABEZA.</span>
+    <div class="top-actions">
+      <button id="pause" class="pill" hidden>Pausar <kbd>ESPACIO</kbd></button>
+      <button id="sound" class="icon-button" aria-label="Silenciar" aria-pressed="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><g class="waves"><path d="M15.500 9a4.200 4.200 0 0 1 0 6"/><path d="M18.200 6.300a8 8 0 0 1 0 11.400"/></g><path class="cross" d="m16 9.500 5 5m0-5-5 5"/></svg>
+      </button>
+      <button id="help-button" class="icon-button" aria-label="Cómo jugar" aria-expanded="false">?</button>
+    </div>
+  </header>
+
+  <section class="hud" aria-label="Estado de la carrera">
+    <ol id="tower" class="tower" aria-label="Posiciones"></ol>
+    <div class="timing">
+      <div><span>VUELTA</span><strong id="lap">1<small>/3</small></strong></div>
+      <div><span>TIEMPO</span><strong id="time">0:00,0</strong></div>
+      <div><span id="best-label">MEJOR</span><strong id="best">–</strong></div>
+    </div>
+    <svg id="map" class="map" aria-hidden="true"></svg>
+    <div class="pedals" aria-hidden="true">
+      <div class="pedal brake"><span class="bar"><i id="brake-bar"></i></span><kbd>↓</kbd><span>Freno</span></div>
+      <div class="pedal gas"><span class="bar"><i id="gas-bar"></i></span><kbd>↑</kbd><span>Acelerador</span></div>
+    </div>
+  </section>
+
+  <div id="lights" class="lights" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="banner" class="banner" hidden aria-hidden="true"></div>
+  <div id="countdown" class="countdown" hidden aria-hidden="true">3</div>
+  <div id="live-tip" class="live-tip" hidden></div>
+
+  <section id="intro" class="intro">
+    <div class="intro-tag"><span></span>AIRPODS MOTION EXPERIMENT</div>
+    <h1>Tu cabeza.<br>Tu <em>volante.</em></h1>
+    <p>Incliná la cabeza para doblar.<br>Acelerá y frená con el teclado.</p>
+    <div class="mission"><span id="mission-laps">3 VUELTAS</span><i></i><span>7 RIVALES</span><i></i><span>LARGÁS ÚLTIMO</span></div>
+  </section>
+
+  <section id="lobby" class="lobby" hidden aria-label="Carrera online">
+    <div class="intro-tag"><span></span>CARRERA ONLINE · HASTA 5 PILOTOS</div>
+    <h2>Sala <em id="room-name">general</em></h2>
+    <label class="lobby-name">Tu nombre <input id="player-name" maxlength="14" autocomplete="nickname" spellcheck="false" /></label>
+    <ol id="lobby-list" class="lobby-list"></ol>
+    <p id="lobby-note" class="lobby-note" aria-live="polite"></p>
+    <div class="lobby-links"><button id="invite" class="text-button">Copiar invitación</button><button id="new-room" class="text-button">Crear otra sala</button><button id="leave-room" class="text-button">Volver a correr solo</button></div>
+  </section>
+
+  <section id="overlay" class="overlay" hidden>
+    <span id="overlay-kicker"></span>
+    <h2 id="overlay-title"></h2>
+    <p id="overlay-copy"></p>
+    <dl id="results" class="results" hidden></dl>
+    <ol id="online-results" class="online-results" hidden></ol>
+    <div class="overlay-actions">
+      <button id="resume" class="primary" hidden>Continuar</button>
+      <button id="retry" class="primary" hidden>Otra carrera</button>
+      <button id="quit" class="text-button" hidden>Abandonar la carrera</button>
+    </div>
+  </section>
+
+  <section id="help" class="help-sheet" hidden aria-label="Cómo jugar">
+    <button id="close-help" class="icon-button" aria-label="Cerrar ayuda">×</button>
+    <span class="eyebrow">MANUAL DE MANEJO</span>
+    <h2>El volante sos vos.</h2>
+    <ol>
+      <li>Ponete los AirPods, conectalos a esta Mac y tocá <b>Conectar AirPods</b>. Podés dejar la detección de oído activada.</li>
+      <li>Tocá <b>A la grilla</b> y mirá al frente: el volante se centra solo antes de que se prendan las luces.</li>
+      <li>Incliná la cabeza hacia el hombro derecho para doblar a la derecha, y hacia el izquierdo para el otro lado. Cuanto más inclinás, más dobla.</li>
+      <li>Con <kbd>↑</kbd> o <kbd>W</kbd> acelerás. Con <kbd>↓</kbd> o <kbd>S</kbd> frenás.</li>
+      <li>Las flechas del piso marcan la trazada: verde, a fondo; amarillo, soltá; rojo, frená.</li>
+    </ol>
+    <p><kbd>Espacio</kbd> pausa, <kbd>C</kbd> centra el volante en plena carrera y <kbd>M</kbd> silencia. Pegarte atrás de un rival en la recta te da rebufo. Si el volante gira al revés, invertilo en Ajustes.</p>
+  </section>
+
+  <div class="bottom-area">
+    <div class="hint"><span id="instruction">Armando el circuito…</span></div>
+    <section class="control-deck" aria-label="Controles">
+      <div class="control-source">
+        <span class="eyebrow">QUIÉN DOBLA</span>
+        <div class="mode-buttons" role="group" aria-label="Dirección"><button id="head-mode" aria-pressed="true">AirPods</button><button id="keys-mode" aria-pressed="false">Teclado</button></div>
+        <div class="connection"><span id="signal-dot"></span><span id="signal-label">Buscando señal…</span></div>
+      </div>
+      <div class="calibration">
+        <svg class="wheel-preview" viewBox="0 0 80 80" aria-hidden="true">
+          <path class="gauge" d="M14.500 57a31 31 0 1 1 51 0" />
+          <path class="notch" d="M40 5v7" />
+          <g id="wheel-preview"><path d="M24 29h32a5 5 0 0 1 5 5.500l-1 9a8 8 0 0 1-8 7.500H28a8 8 0 0 1-8-7.500l-1-9a5 5 0 0 1 5-5.500z" fill="#2a2148"/><rect x="31" y="34" width="18" height="10" rx="2" fill="#ffcf24"/><path d="M17.500 31v14M62.500 31v14" stroke="#5b4a9e" stroke-width="5.500" stroke-linecap="round"/><path d="M40 26.500v-3" stroke="#ea4a3d" stroke-width="3" stroke-linecap="round"/></g>
+        </svg>
+        <div>
+          <button id="calibrate" class="calibrate-button">Calibrar centro <span>+</span></button>
+          <p id="calibration-label">Tu postura cómoda es el centro.</p>
+          <button id="connect" class="text-button" hidden>Abrir Air Prix Motion</button>
+        </div>
+      </div>
+      <div class="launch">
+        <button id="start" class="primary" disabled><span>A la grilla</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><path d="M5 4h14v10H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 4h4.700v5H5zM14.300 4H19v5h-4.700zM9.700 9h4.600v5H9.700z" fill="currentColor"/></svg></button>
+        <div class="launch-links"><button id="online" class="text-button">Carrera online</button><button id="settings-button" class="text-button" aria-expanded="false">Ajustes de manejo</button></div>
+      </div>
+    </section>
+    <section id="settings" class="settings" hidden aria-label="Ajustes">
+      <label>Volante a fondo con <input id="degrees" type="range" min="8" max="30" step="1" /><output id="degrees-value">20°</output></label>
+      <label>Doblar con <select id="axis"><option value="roll">inclinación hacia el hombro</option><option value="yaw">giro de la mirada</option></select></label>
+      <label><input id="invert" type="checkbox" /> Invertir izquierda / derecha</label>
+      <label><input id="assist" type="checkbox" /> Ayuda de dirección</label>
+      <label><input id="guide" type="checkbox" /> Trazada en el piso</label>
+      <label>Rivales <select id="level"><option value="calm">tranquilos</option><option value="even">parejos</option><option value="fierce">bravos</option></select></label>
+      <label>Vueltas <select id="laps"><option>1</option><option>3</option><option>5</option></select></label>
+      <p>Menos grados = volante más sensible. La ayuda endereza el auto cuando soltás el volante. Rivales y vueltas cambian en la próxima carrera.</p>
+    </section>
+    <footer><span>HECHO PARA TORCER UN POCO EL CUELLO.</span><span id="footer-note">LOCAL · SIN CÁMARA</span></footer>
+  </div>
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

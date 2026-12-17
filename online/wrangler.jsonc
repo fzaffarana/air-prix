@@ -1,0 +1,18 @@
+{
+  // Salas online de Air Prix: un Durable Object por sala (costos en el README).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "air-prix-salas",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "SALAS", "class_name": "Sala" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
+  "vars": {
+    // Páginas que pueden abrir una sala, separadas por espacios. Las locales (127.0.0.1 y localhost) siempre pueden.
+    "ORIGINS": "https://air-prix.vercel.app https://air-prix-*.vercel.app"
+  },
+  // Los registros se cobran por GB: para un juego no hacen falta.
+  "observability": { "enabled": false }
+}

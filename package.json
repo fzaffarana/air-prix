@@ -1,0 +1,21 @@
+{
+  "name": "air-prix",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "build:native": "bash native/build.sh",
+    "start": "npm run build && npm run build:native && node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "three": "^0.182.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
+}
