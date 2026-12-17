@@ -32,7 +32,10 @@ export class OnlineSession {
     this.status = 'connecting';
     this.you = null;
     this.state = null; // último mensaje de sala
-    this.offset = null; // reloj del servidor = performance.now() + offset
+    // Reloj del servidor = performance.now() + offset. Hasta medirlo, vale el reloj de la compu
+    // (sincronizado por internet, error típico de milisegundos): así una medición perdida nunca traba la largada.
+    this.offset = Date.now() - performance.now();
+    this.synced = false;
     this.bestRtt = Infinity;
     this.tracks = new Map(); // id → estados recientes, para interpolar
     this.lastSent = 0;
@@ -83,9 +86,10 @@ export class OnlineSession {
     const now = performance.now();
     const rtt = now - c;
     if (rtt < 0 || rtt > 5000) return;
-    if (rtt <= this.bestRtt * 1.2 || this.offset === null) {
+    if (rtt <= this.bestRtt * 1.2 || !this.synced) {
       this.bestRtt = Math.min(this.bestRtt, rtt);
       this.offset = s + rtt / 2 - now;
+      this.synced = true;
     }
   }
 
@@ -99,12 +103,12 @@ export class OnlineSession {
   }
 
   serverNow() {
-    return performance.now() + (this.offset ?? 0);
+    return performance.now() + this.offset;
   }
 
   /** Pasa un horario del servidor al reloj local (performance.now). */
   toLocal(serverTime) {
-    return serverTime - (this.offset ?? 0);
+    return serverTime - this.offset;
   }
 
   store({ s, cars }) {

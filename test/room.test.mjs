@@ -93,8 +93,10 @@ test('cuando terminan todos los humanos hay resultados, y después se vuelve a l
   room.update('b', { ready: true }, 0);
   const { goAt } = room.race;
   room.tick(room.startsAt);
+  room.carState('b', { total: 7000, d: 0, v: 50, yaw: 0, steer: 0 }, goAt + 169_000); // Beto sigue corriendo
   room.finished('a', 170, goAt + 170_000);
   assert.equal(room.phase, 'race', 'falta Beto');
+  room.carState('b', { total: 7100, d: 0, v: 50, yaw: 0, steer: 0 }, goAt + 171_000);
   room.join('c', { name: 'Caro' }, goAt + 171_000);
   assert.equal(room.players.get('c').waiting, true, 'quien llega en plena carrera espera la próxima');
   room.finished('b', 1, goAt + 175_000);
@@ -143,4 +145,36 @@ test('los autos ajenos se interpolan entre estados y nunca se adelantan más de 
   assert.equal(interpolate(snaps, 1200).total, 110, 'sin datos nuevos sigue a su velocidad');
   assert.equal(interpolate(snaps, 5000).total, 117.5, 'pero solo 250 ms');
   assert.equal(interpolate([], 1000), null);
+});
+
+test('si nadie corre de verdad (pantallas trabadas), la carrera se cierra sola y la sala vuelve a juntar gente', async () => {
+  const { SILENT_MS } = await import('../src/room.js');
+  const room = new RoomCore({ random });
+  room.join('a', {}, 0);
+  room.join('b', {}, 0);
+  room.update('a', { ready: true }, 0);
+  room.update('b', { ready: true }, 0);
+  const { goAt } = room.race;
+  room.tick(room.startsAt);
+  // Ana corre; Beto quedó trabado y nunca manda su posición.
+  for (let now = goAt; now < goAt + 30_000; now += 1000) {
+    room.carState('a', { total: (now - goAt) / 20, d: 0, v: 50, yaw: 0, steer: 0 }, now);
+    room.tick(now);
+  }
+  assert.equal(room.phase, 'race', 'mientras Ana corra, la carrera sigue');
+  room.finished('a', 30, goAt + 30_000);
+  assert.equal(room.phase, 'results', 'al llegar Ana no se espera a Beto');
+  room.tick(goAt + 30_000 + 10_001);
+  assert.equal(room.phase, 'lobby');
+
+  // Nadie manda nada: a los SILENT_MS de la largada se cierra.
+  const stuck = new RoomCore({ random });
+  stuck.join('x', {}, 0);
+  stuck.update('x', { ready: true }, 0);
+  stuck.tick(stuck.startsAt);
+  const go = stuck.race.goAt;
+  stuck.tick(go + SILENT_MS - 1000);
+  assert.equal(stuck.phase, 'race');
+  stuck.tick(go + SILENT_MS + 100);
+  assert.equal(stuck.phase, 'results');
 });

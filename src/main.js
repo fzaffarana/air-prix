@@ -248,6 +248,7 @@ function backToSolo() {
 
 function enterOnline(room = roomName) {
   if (online) return;
+  if (race.phase !== 'idle') backToSolo(); // una carrera solo en pausa o terminada no puede quedar colgada
   roomName = room;
   history.replaceState(null, '', `?sala=${roomName}`);
   onlineNote = '';
@@ -309,6 +310,7 @@ function roomChanged(message) {
 /** Larga la carrera online con los datos que mandó la sala al empezar la cuenta. */
 function startOnlineRace(info) {
   if (startedRace === info.startsAt || !info.cars.some((car) => car.id === online.you)) return;
+  if (race.phase !== 'idle') backToSolo();
   startedRace = info.startsAt;
   finalResults = null;
   audio.unlock();
@@ -563,12 +565,16 @@ function updateUI(force = false) {
   $('online').hidden = Boolean(online);
   // Se larga a la hora anunciada, o apenas la sala avisa que empezó: lo que llegue primero.
   const info = online?.state?.race;
-  const due = info && (online.state.phase === 'countdown' || online.state.phase === 'race') && online.serverNow() >= info.startsAt - 30;
-  if (due && phase === 'idle' && online.status === 'open') startOnlineRace(info);
+  // Si la sala ya avisó que empezó, se larga aunque el reloj local diga otra cosa.
+  const due = info && (online.state.phase === 'race' || (online.state.phase === 'countdown' && online.serverNow() >= info.startsAt - 30));
+  if (due && !(race.online && race.active) && online.status === 'open') startOnlineRace(info);
   $('mission-laps').textContent = `${settings.laps} ${settings.laps === 1 ? 'VUELTA' : 'VUELTAS'}`;
   $('lights').hidden = phase !== 'grid';
   [...$('lights').children].forEach((light, i) => light.classList.toggle('on', i < race.lights));
-  $('countdown').hidden = phase !== 'resuming';
+  const lobbyCount = phase === 'idle' && online?.state?.phase === 'countdown' && online.state.race
+    ? Math.max(0, Math.ceil((online.state.race.startsAt - online.serverNow()) / 1000)) : null;
+  $('countdown').hidden = phase !== 'resuming' && lobbyCount === null;
+  if (lobbyCount !== null) $('countdown').textContent = lobbyCount;
   $('live-tip').hidden = !(phase === 'grid' && race.lights === 0) && !(phase === 'racing' && race.time > 1.4 && race.time < 8 && $('banner').hidden);
   $('live-tip').innerHTML = phase === 'grid' ? (tracker.calibration && head ? 'Mirá al frente: se centra el volante' : 'Esperá que se apaguen las cinco luces')
     : `${head ? 'Incliná la cabeza para doblar' : '<kbd>←</kbd> <kbd>→</kbd> para doblar'} · <kbd>↑</kbd> acelera · <kbd>↓</kbd> frena`;
@@ -755,6 +761,9 @@ function frame(now) {
     if (player.gear > lastGear) audio.shift();
     lastGear = player.gear;
   }
+  const count = race.phase === 'idle' && online?.state?.phase === 'countdown' && online.state.race
+    ? Math.ceil((online.state.race.startsAt - online.serverNow()) / 1000) : null;
+  if (count !== null && count > 0 && count !== lastTick) { lastTick = count; audio.tick(); }
   if (race.phase === 'resuming') {
     const left = Math.max(1, Math.ceil(race.resumeIn));
     if (left !== lastTick) { lastTick = left; audio.tick(); $('countdown').textContent = left; }

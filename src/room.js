@@ -10,6 +10,7 @@ export const COUNTDOWN_MS = 10_000; // desde que todos confirman hasta que arran
 export const FLY_IN_MS = 2200; // entrada de la cámara al cockpit, antes de la primera luz
 export const RESULTS_MS = 10_000; // tabla final antes de volver a la sala
 export const RACE_LIMIT_MS = 9 * 60_000; // una carrera nunca queda abierta para siempre
+export const SILENT_MS = 12_000; // un piloto que no manda su posición en este tiempo no está corriendo
 export const LAPS = 3;
 const HUMAN_COLORS = ['#ffcf24', '#37a7e8', '#ff7ab8', '#7ee081', '#ff8a3d'];
 const LEVEL = 'even';
@@ -214,7 +215,11 @@ export class RoomCore {
 
   checkEnd(now) {
     if (this.phase !== 'race') return false;
-    const humans = this.race.cars.filter((car) => car.human && !car.left);
+    // Cuenta solo a quien está corriendo de verdad: el que no manda su posición (pantalla trabada,
+    // pestaña cerrada) no puede dejar a toda la sala esperando.
+    const elapsed = now - this.race.goAt;
+    const racing = (car) => car.finishedAt !== null || (car.seen ? now - car.seen < SILENT_MS : elapsed < SILENT_MS);
+    const humans = this.race.cars.filter((car) => car.human && !car.left && racing(car));
     const done = humans.every((car) => car.finishedAt !== null);
     if (!humans.length || done || now - this.race.goAt > RACE_LIMIT_MS) {
       this.finishRace(now);

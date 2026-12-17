@@ -230,13 +230,13 @@ footer { display: flex; justify-content: space-between; padding: 14px 0; font-si
 }
 
 /* Sala online: ocupa el lugar de la intro. */
-.lobby { position: absolute; left: 8%; top: 17%; width: 420px; max-width: 84%; padding: 22px 24px 18px; border: 1px solid #ffffffcc; border-radius: 18px; background: var(--panel); box-shadow: 0 12px 44px #3b2a6b29; backdrop-filter: blur(14px); }
+.lobby { position: absolute; left: 8%; top: 96px; width: 420px; max-width: 84%; max-height: calc(100% - 96px - 250px); overflow-y: auto; padding: 20px 24px 16px; border: 1px solid #ffffffcc; border-radius: 18px; background: var(--panel); box-shadow: 0 12px 44px #3b2a6b29; backdrop-filter: blur(14px); }
 .lobby h2 { margin: 10px 0 14px; font: 700 34px/1 var(--display); letter-spacing: -1.2px; }
 .lobby h2 em { font-style: normal; color: #6f55cf; }
 .lobby-name { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #574c7d; }
 .lobby-name input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #cbbfe0; border-radius: 8px; background: #fff; color: var(--ink); font: 600 15px 'DM Sans Variable', sans-serif; }
 .lobby-list { display: grid; gap: 5px; margin: 14px 0 12px; padding: 0; list-style: none; }
-.lobby-list li { display: grid; grid-template-columns: 10px 1fr auto auto; align-items: center; gap: 10px; min-height: 38px; padding: 0 12px; border-radius: 9px; background: #f3eefb; font-size: 14px; }
+.lobby-list li { display: grid; grid-template-columns: 10px 1fr auto auto; align-items: center; gap: 10px; min-height: 34px; padding: 0 12px; border-radius: 9px; background: #f3eefb; font-size: 14px; }
 .lobby-list i { width: 10px; height: 10px; border-radius: 50%; background: var(--car); box-shadow: 0 0 0 2px #fff; }
 .lobby-list b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .lobby-list small { font-size: 11px; color: #7a6f9c; }
